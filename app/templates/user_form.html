@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{# ── Макрос поля формы ── #}
+{% macro field(name, label, type='text', required=False) %}
+<div class="mb-3">
+    <label for="{{ name }}" class="form-label">
+        {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    <input type="{{ type }}"
+           id="{{ name }}"
+           name="{{ name }}"
+           class="form-control {% if errors.get(name) %}is-invalid{% endif %}"
+           value="{{ form.get(name, '') }}">
+    {% if errors.get(name) %}
+    <div class="invalid-feedback">{{ errors[name] }}</div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{# ── Заголовок ── #}
+<h1 class="mb-4">{% if is_create %}Создание пользователя{% else %}Редактирование пользователя{% endif %}</h1>
+
+<div class="col-md-6">
+    <form method="POST">
+
+        {# Логин и пароль только при создании #}
+        {% if is_create %}
+            {{ field('login',    'Логин',   required=True) }}
+            {{ field('password', 'Пароль', type='password', required=True) }}
+        {% endif %}
+
+        {{ field('last_name',   'Фамилия', required=True) }}
+        {{ field('first_name',  'Имя',     required=True) }}
+        {{ field('middle_name', 'Отчество') }}
+
+        {# Роль — выпадающий список #}
+        <div class="mb-3">
+            <label for="role_id" class="form-label">Роль</label>
+            <select id="role_id" name="role_id" class="form-select">
+                <option value="">— без роли —</option>
+                {% for r in roles %}
+                <option value="{{ r.id }}"
+                    {% if form.get('role_id')|string == r.id|string %}selected{% endif %}>
+                    {{ r.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary ms-2">Отмена</a>
+    </form>
+</div>
+{% endblock %}
